@@ -1,0 +1,936 @@
+<title>Real_Coding 배포 작업 보고서</title>
+<style>
+  :root{
+    --bg:#F1F3EE;
+    --paper:#FAFBF8;
+    --ink:#1B2430;
+    --ink-soft:#5B6572;
+    --line:#D9DDD3;
+    --accent:#2C5F8A;
+    --accent-soft:#E3ECF2;
+    --success:#3E7C59;
+    --success-soft:#E4EEE7;
+    --warning:#A6432F;
+    --warning-soft:#F3E5E1;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", "JetBrains Mono", Consolas, monospace;
+    --sans: -apple-system, "Pretendard Variable", Pretendard, "Segoe UI", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .phase{animation:rise .5s ease both;}
+    .phase:nth-of-type(1){animation-delay:.02s}
+    .phase:nth-of-type(2){animation-delay:.06s}
+    .phase:nth-of-type(3){animation-delay:.10s}
+    .phase:nth-of-type(4){animation-delay:.14s}
+    .phase:nth-of-type(5){animation-delay:.18s}
+    .phase:nth-of-type(6){animation-delay:.22s}
+    .phase:nth-of-type(7){animation-delay:.26s}
+    .phase:nth-of-type(8){animation-delay:.30s}
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  }
+
+  a{color:var(--accent);}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:48px 32px 96px;
+  }
+
+  /* header */
+  header.report-head{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    padding-bottom:32px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:36px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  h1{
+    font-size:clamp(28px,4vw,40px);
+    margin:0;
+    letter-spacing:-.01em;
+    text-wrap:balance;
+  }
+  .subtitle{
+    color:var(--ink-soft);
+    font-size:16px;
+    max-width:640px;
+  }
+  .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 28px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .meta-row span b{
+    color:var(--ink);
+    font-weight:600;
+  }
+  .status-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:var(--mono);
+    font-size:12px;
+    padding:3px 9px 3px 7px;
+    border-radius:99px;
+    background:var(--success-soft);
+    color:var(--success);
+    border:1px solid color-mix(in srgb, var(--success) 30%, transparent);
+  }
+  .status-chip::before{
+    content:"";
+    width:6px;height:6px;border-radius:50%;
+    background:var(--success);
+  }
+
+  .hero-shot{
+    margin:8px 0 0;
+  }
+  .hero-shot img{
+    display:block;
+    width:100%;
+    max-width:760px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    box-shadow:0 10px 28px -18px rgba(27,36,48,.35);
+  }
+  .hero-shot figcaption{
+    margin-top:8px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+
+  /* stat strip */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:44px;
+  }
+  .stat{
+    background:var(--paper);
+    padding:16px 18px;
+  }
+  .stat .n{
+    font-family:var(--mono);
+    font-variant-numeric:tabular-nums;
+    font-size:24px;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .stat .l{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+
+  /* layout: rail + content */
+  .layout{
+    display:grid;
+    grid-template-columns:200px 1fr;
+    gap:48px;
+    align-items:start;
+  }
+  nav.rail{
+    position:sticky;
+    top:32px;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    font-family:var(--mono);
+    font-size:13px;
+  }
+  nav.rail a{
+    color:var(--ink-soft);
+    text-decoration:none;
+    padding:7px 10px;
+    border-radius:6px;
+    border-left:2px solid transparent;
+  }
+  nav.rail a:hover{ background:var(--accent-soft); color:var(--accent); }
+  nav.rail .rail-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--ink-soft);
+    padding:0 10px 8px;
+  }
+
+  main.phases{
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+    min-width:0;
+  }
+
+  .phase{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:26px 28px;
+    scroll-margin-top:24px;
+  }
+  .phase-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+  .phase-num{
+    font-family:var(--mono);
+    color:var(--accent);
+    font-size:13px;
+    font-variant-numeric:tabular-nums;
+    background:var(--accent-soft);
+    padding:2px 8px;
+    border-radius:5px;
+  }
+  .phase h2{
+    font-size:19px;
+    margin:0;
+    letter-spacing:-.005em;
+  }
+  .phase .tag{
+    margin-left:auto;
+    font-family:var(--mono);
+    font-size:11.5px;
+    padding:2px 8px;
+    border-radius:99px;
+  }
+  .tag.ok{ background:var(--success-soft); color:var(--success); }
+  .tag.fix{ background:var(--warning-soft); color:var(--warning); }
+  .tag.info{ background:var(--accent-soft); color:var(--accent); }
+
+  .phase p{ margin:10px 0; color:var(--ink); }
+  .phase p.muted{ color:var(--ink-soft); font-size:14.5px; }
+
+  .phase ul{ margin:10px 0 10px 1.1em; padding:0; }
+  .phase li{ margin:5px 0; }
+
+  code.inline{
+    font-family:var(--mono);
+    font-size:.92em;
+    background:var(--accent-soft);
+    color:var(--accent);
+    padding:1px 5px;
+    border-radius:4px;
+  }
+
+  .codeblock-wrap{ overflow-x:auto; margin:12px 0; }
+  pre.codeblock{
+    font-family:var(--mono);
+    font-size:12.6px;
+    line-height:1.55;
+    background:#1B2430;
+    color:#DCE7EE;
+    padding:14px 16px;
+    border-radius:8px;
+    margin:0;
+    white-space:pre;
+  }
+  pre.codeblock .c1{ color:#8FA6B8; }
+  pre.codeblock .err{ color:#E3948A; }
+  pre.codeblock .ok{ color:#8FCBA8; }
+
+  .issue-box{
+    display:flex;
+    gap:12px;
+    background:var(--warning-soft);
+    border:1px solid color-mix(in srgb, var(--warning) 28%, transparent);
+    border-radius:8px;
+    padding:12px 14px;
+    margin:12px 0;
+    font-size:14px;
+  }
+  .issue-box .mark{
+    font-family:var(--mono);
+    color:var(--warning);
+    font-weight:700;
+  }
+  .fix-box{
+    display:flex;
+    gap:12px;
+    background:var(--success-soft);
+    border:1px solid color-mix(in srgb, var(--success) 28%, transparent);
+    border-radius:8px;
+    padding:12px 14px;
+    margin:12px 0;
+    font-size:14px;
+  }
+  .fix-box .mark{
+    font-family:var(--mono);
+    color:var(--success);
+    font-weight:700;
+  }
+
+  table.filetable{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+    margin:12px 0;
+  }
+  table.filetable th{
+    text-align:left;
+    font-family:var(--mono);
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    border-bottom:1px solid var(--line);
+    padding:6px 10px 6px 0;
+  }
+  table.filetable td{
+    padding:8px 10px 8px 0;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  table.filetable td:first-child{
+    font-family:var(--mono);
+    color:var(--accent);
+    white-space:nowrap;
+  }
+
+  footer.report-foot{
+    margin-top:40px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+    color:var(--ink-soft);
+    font-size:13px;
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  @media (max-width:820px){
+    .layout{ grid-template-columns:1fr; }
+    nav.rail{ position:static; flex-direction:row; overflow-x:auto; gap:4px; }
+    nav.rail .rail-label{ display:none; }
+  }
+
+  /* file walkthrough (appendix) */
+  .filewalk-intro{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin:6px 0 18px;
+    max-width:720px;
+  }
+  .filename-band{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:7px 12px;
+    border-radius:7px 7px 0 0;
+    border:1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    border-bottom:none;
+  }
+  .filewalk{
+    border:1px solid var(--line);
+    border-radius:0 0 10px 10px;
+    padding:4px 0 6px;
+    margin:0 0 32px;
+  }
+  .filewalk-block{
+    padding:14px 18px;
+    border-top:1px solid var(--line);
+  }
+  .filewalk-block:first-child{ border-top:none; }
+  .linechip{
+    display:inline-block;
+    font-family:var(--mono);
+    font-variant-numeric:tabular-nums;
+    font-size:11px;
+    color:var(--ink-soft);
+    background:var(--bg);
+    border:1px solid var(--line);
+    padding:1px 7px;
+    border-radius:5px;
+    margin-bottom:8px;
+  }
+  .filewalk-block h3{
+    font-size:15px;
+    margin:0 0 6px;
+    display:inline;
+  }
+  .filewalk-block .headline-row{ margin-bottom:2px; }
+  .filewalk-block p{ margin:8px 0; font-size:14px; color:var(--ink); }
+  .filewalk-block .codeblock-wrap{ margin:10px 0 8px; }
+  .filewalk-block pre.codeblock{ font-size:12.2px; }
+
+  /* linear reproduction guide */
+  .guide-section{
+    margin-bottom:48px;
+  }
+  .guide-head{
+    margin-bottom:20px;
+  }
+  .guide-head h2{
+    font-size:23px;
+    margin:2px 0 6px;
+    letter-spacing:-.01em;
+  }
+  .guide-head p{
+    color:var(--ink-soft);
+    font-size:14.5px;
+    max-width:680px;
+    margin:0;
+  }
+  .warn-banner{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    background:var(--warning-soft);
+    border:1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+    border-radius:10px;
+    padding:14px 16px;
+    margin:18px 0 26px;
+    font-size:14px;
+  }
+  .warn-banner .ico{
+    font-family:var(--mono);
+    color:var(--warning);
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .steps{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .step{
+    display:grid;
+    grid-template-columns:44px 1fr;
+    gap:18px;
+    padding:20px 0;
+    border-top:1px solid var(--line);
+  }
+  .step:first-child{ border-top:none; padding-top:8px; }
+  .step-num{
+    font-family:var(--mono);
+    font-size:15px;
+    font-weight:700;
+    color:var(--accent);
+    background:var(--accent-soft);
+    width:34px;height:34px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .step-body h3{
+    font-size:16.5px;
+    margin:4px 0 6px;
+  }
+  .step-body p{ margin:6px 0; font-size:14.5px; color:var(--ink); }
+  .step-body p.muted{ color:var(--ink-soft); font-size:13.5px; }
+  .verify{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:var(--success-soft);
+    border:1px solid color-mix(in srgb, var(--success) 26%, transparent);
+    border-radius:8px;
+    padding:10px 13px;
+    margin:10px 0 0;
+    font-size:13.5px;
+  }
+  .verify .ico{ color:var(--success); font-family:var(--mono); font-weight:700; }
+  table.chesheet{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+    margin:8px 0;
+  }
+  table.chesheet td{
+    padding:7px 10px 7px 0;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  table.chesheet td:first-child{
+    font-family:var(--mono);
+    color:var(--accent);
+    white-space:nowrap;
+    width:1%;
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="report-head">
+    <div class="eyebrow">배포 작업 보고서 · Deployment Log</div>
+    <h1>Real_Coding (당근마켓 클론) — Docker 배포 및 이미지 데이터 복구</h1>
+    <p class="subtitle">GitHub 저장소를 클론해 PHP + Oracle 애플리케이션을 로컬 Docker 환경에 배포하고, 배포 과정에서 발견된 상품 이미지 누락 문제를 원본 DB에서 Data Pump로 복구하기까지의 전체 기록입니다. 맨 위 <strong>실행 가이드</strong>는 그대로 따라 하면 재현 가능한 절차이고, 그 아래는 각 결정이 어떤 문제에서 나왔는지 보여주는 작업 로그입니다.</p>
+    <div class="meta-row">
+      <span>저장소 <b>github.com/gyungeun24/Real_Coding</b></span>
+      <span>작업 위치 <b>~/IdeaProjects/Real_Coding</b></span>
+      <span>배포 대상 <b>로컬 PC (Docker Desktop)</b></span>
+      <span class="status-chip">RUNNING · localhost:8080</span>
+    </div>
+    <figure class="hero-shot">
+      <img src="data:image/jpeg;base64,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vb8qAJKKj3t7flRvb2/KgCSio97e35Ub29vyoAkoqPe3t+VG9vb8qAJKKj3t7flRvb2/KgCSio97e35Ub29vyoAkoqPe3t+VG9vb8qAJKKj3t7flRvb2/KgCSio97e35Ub29vyoAkoqPe3t+VG9vb8qAJKKj3t7flRvb2/KgCSio97e35Ub29vyoAkoqPe3t+VG9vb8qAJKKj3t7flRvb2/KgCSio97e35Ub29vyoAjaytGJLWsBJ6kxij7BZ/8APpb/APfsVJvb2/Kje3t+VTyR7Fe0l3I/sFn/AM+lv/37FH2Cz/59Lf8A79ipN7e35Ub29vyo5I9g9pLuR/YLP/n0t/8Av2KPsFn/AM+lv/37FSb29vyo3t7flRyR7B7SXcj+wWf/AD6Qf9+xU4AUAAAAdAKZvb2/Kje3t+VNRS2QnJvdklFR729vyo3t7flTESUVHvb2/Kje3t+VAElFR729vyo3t7flQBJRUe9vb8qN7e35UASUVHvb2/Kje3t+VAElFR729vyo3t7flQBJRUe9vb8qN7e35UASUVHvb2/Kje3t+VAElFR729vyo3t7flQBJRUYZs9vyooAQ/0ooP8ASimIKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAAdaKB1ooAD/AEooP9KKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKSgBaSiilcdgooopXHYKKKKLhYKKKSi4WFopKKLhYdSUlFFwsLRSUUXCwtFJRRcLC0UlFFwsLRSUUXCwtFJRRcLC0UlFFwsLRSUUXCwtFJRRcLC0UlFHMFhaKSijmCwtFJRRzBYWikpaOYOUKKSijmDlFopKKOYOUWiiijmDlCiiijmDlCikoo5g5RaKSijmDlFopKKOYOUWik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oAKQADOABnk470tFABk+tGTSUUALmkIBGCAR70UUAFBAJBIBI6EjpRRQAuT60lFFABRRRQAjIjBgyKQ33gRnP1oZVYAMoYA5GRnBpaKAFyfWkoooADzwaAAAAAAB0AoooAQKqklVUE9wMU7J9aSigApCAcZAOORkdKWigBcn1pKKKQC5NFJRQAvWmlVJyVUkdCRS0UDClpKWgBoVQ24KoY98c0tFFAC0UUlAC0UUUAFFFFABSUtJQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAwooopAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAwpR0pKUdKqO5MthaKKKszCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAB1ooHWigAP9KKD/SigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACkpaSgAoooqCwooooAKKKKAEopaKAEooooAWkoooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooopAFFFFAwooooAKWkpaAEpaSigAopaKACiiigAooooASilpKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooGFFFFIAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooGFKOlJSjpVR3JlsLRRRVmYUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAAOtFA60UAB/pRQf6UUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAJijFLRSsO4mKMUtFFguJijFLRRYLiYoxS0UWC4mKMUtFFguJijFLRRYLiYoxS0UWC4mKMUtFFguJijFLRRYLiYoxS0UWC4mKMUtFFguJijFLRRZBdiYoxS0UWQXYmKMUtFFkFxMUYpaKLILiYoxS0UWQXYmKMUtFFkF2JijFLRRZBdiYoxS0UWQXYmKMUtFFkF2JijFLRRZBdiYoxS0UWQXYmKMUtFFkF2JijFLRRZBdiYoxS0UWQXYmKMUtFFkF2JijFLRRZBdiYoxS0UWQXYmKMUtFFkF2JijFLRRZBzMTFGKWijlQczExRiloo5UHMxMUYpaKOVD5mJijFLRS5UHMxMUYpaKOVBzMTFGKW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igAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAB1ooHWigAP8ASig/0ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooqOdzHEzgZIHSgAEqsH2Zcp1C0CRjGX8mTIONuBk1IiqihVAA9BS0ARGRhGG8mQk/wAIAyKHkZduIpGyOwHH1qWigCNnYSBPKcg/xDpQHYyFPKcD+8elSUUARJIzbsxOuPXHP0oWRijN5MgI/hIGTUtFAERkbyw/kyZzjbgZoaRlVSIZGz2AGR9alooAiZ2Vwoidge46Cl3t5uzy3x/f7VJRQBErszMDE647noaFkZlYmGRcdiBk/SpaKAIvMby9/kyZzjbgZoaRgit5MhJ/hAGRUtFAETuylQInbPcY4+tKXYSBPKcj+92qSigCJZQZDHhgw9R1qSmzKzROqHDEcH3oXO0buuOaAHVRvtWsrE7Z5wHxnaOT+VXHOFJHXFeYSs80ryyMWdjkknmpk7DSudwPE2lkZ82T/v2aP+Em0z/npL/37NcLnjqRzSgj5T69jU8zK5Tuf+Em0z/npL/36NKPEmmkZ8yT/v2a4joDj14pwzgDijmYWO2/4SPTf+er/wDfs0DxFpxGd8n/AH7NcYoOeKcN27OeD2pqTFY7L/hItOzjfJ/37NA8Q6cf45P+/Zrjuc8H8aVR9PrRdhY7D/hIdP8A78v/AH7NJ/wkWnf35P8Av2a4/JbPrSN1HrRdhY7H/hItO7vIP+2ZpB4l0w/8tJP+/ZrjnGccnmoyuMjNF2FjtR4k00jIkk/79mg+JdMH/LWT/v2a4geuetNK5wAO3Wi7Cx3H/CTaX/z0k/79mk/4SjS/+esn/fs1wpBCkkflTAuOM9utHMwsd7/wlOlf89ZP+/Zq9Y6nZ34P2adXI6r0I/CvNCPoasabK8Oo20kZ2MJFGR6E4NHMFj0+ikFIxwKskM+gzRk/3TS0tADcn+6aMn+6adRQA3J/umjJ/umnUUAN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1T0g3NzoUglcGZtw3EsQP6/lVRk4u6BOxznhf4fXXh3VYr2DWyyDiWLyMCRfQ/N+td7XJ6ZNMYbqGK7uZAkBCH/WMGJGGIUk59j+A61o+HZdQkknOoNMzEAIGhKKACfYDJzTnOU3eQN3NuiiioAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApMDOcDNFFAC0UUUAFFFFABRRRQAUUUUAFFFFABRRRQAUmBnOOaKKAFooooAKKKKACiiigAooooAKKKKACiiigBAAOgpaKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z" alt="배포된 당근마켓 클론 앱의 실제 실행 화면 — 사진 복구 후 매물 목록" />
+      <figcaption>7단계에서 사진 데이터를 복구한 뒤 <code class="inline">http://localhost:8080/views/index.php</code>에 접속한 실제 화면.</figcaption>
+    </figure>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="n">2</div><div class="l">실행 중인 컨테이너</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">빌드 이슈 해결</div></div>
+    <div class="stat"><div class="n">39</div><div class="l">매물(ITEM) 레코드</div></div>
+    <div class="stat"><div class="n">38 / 39</div><div class="l">이미지 복구 완료</div></div>
+    <div class="stat"><div class="n">8</div><div class="l">작업 단계</div></div>
+  </div>
+
+  <section class="guide-section" id="guide">
+    <div class="guide-head">
+      <div class="eyebrow">재현 절차 · Runbook</div>
+      <h2>실행 가이드 — 처음부터 끝까지</h2>
+      <p>아래 저장소를 받아서 지금 이 상태(웹 접속 + 사진까지 포함) 그대로 다시 띄우고 싶은 사람을 위한 절차입니다. 순서대로만 따라 하면 됩니다.</p>
+    </div>
+
+    <div class="verify" style="margin:18px 0 26px;">
+      <span class="ico">✓ 반영 완료</span>
+      <span>Dockerfile, docker-compose.yml, docker/, .env, 수정된 config/db.php를 커밋 <code class="inline">92f2c3e</code>로 <strong>origin/main에 push 완료</strong>했습니다. 친구는 아래 3단계에서 저장소만 clone하면 바로 이 가이드를 따라갈 수 있습니다.</span>
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>사전 준비물 설치 확인</h3>
+          <p>Docker Desktop이 설치되어 있고 <strong>실행 중</strong>이어야 합니다(트레이 아이콘의 고래가 떠 있어야 함). Git도 필요합니다.</p>
+          <div class="codeblock-wrap"><pre class="codeblock">docker --version
+docker compose version
+git --version</pre></div>
+          <p class="muted">셋 다 버전이 출력되면 준비 완료입니다. Docker Desktop이 꺼져 있으면 먼저 실행해서 데몬이 뜬 뒤 진행하세요.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>포트 충돌 확인</h3>
+          <p>이 구성은 호스트의 <code class="inline">1521</code>(Oracle)과 <code class="inline">8080</code>(웹) 포트를 사용합니다. 특히 <strong>로컬에 Oracle DB가 이미 설치되어 있다면</strong> 1521이 이미 쓰이고 있을 수 있으니 미리 확인하세요.</p>
+          <div class="codeblock-wrap"><pre class="codeblock">netstat -an | findstr "1521 8080"</pre></div>
+          <p class="muted">이미 쓰이고 있다면 <code class="inline">docker-compose.yml</code>의 <code class="inline">ports</code> 값을 <code class="inline">"1522:1521"</code> 처럼 왼쪽(호스트 쪽) 숫자만 바꿔도 됩니다.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>저장소 받기</h3>
+          <div class="codeblock-wrap"><pre class="codeblock">git clone https://github.com/gyungeun24/Real_Coding.git
+cd Real_Coding</pre></div>
+          <p class="muted">Docker 관련 파일이 이미 저장소에 커밋되어 있으므로 이 clone 한 줄이면 충분합니다.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>.env 확인</h3>
+          <p>저장소 루트의 <code class="inline">.env</code> 파일에 DB 계정 정보가 들어 있습니다. 그대로 써도 되고, 원하면 값을 바꿔도 됩니다(비밀번호를 바꾸면 원본 앱 코드의 기본값과 달라지므로, <code class="inline">config/db.php</code>가 이 <code class="inline">.env</code> 값을 <code class="inline">getenv()</code>로 읽어오게 되어 있어 문제 없이 동작합니다).</p>
+          <div class="codeblock-wrap"><pre class="codeblock">ORACLE_PASSWORD=OracleSysPwd1
+DB_USER=TP202402646
+DB_PASSWORD=050204</pre></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h3>빌드 &amp; 실행</h3>
+          <p>저장소 루트(<code class="inline">docker-compose.yml</code>이 있는 위치)에서 한 줄만 실행하면 됩니다.</p>
+          <div class="codeblock-wrap"><pre class="codeblock">docker compose up -d --build</pre></div>
+          <p class="muted">최초 1회는 PHP 이미지 빌드(Oracle Instant Client 다운로드 포함)와 Oracle XE 이미지 다운로드 때문에 <strong>5~10분 정도</strong> 걸릴 수 있습니다. 이후 재실행은 훨씬 빠릅니다.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h3>정상 기동 확인</h3>
+          <div class="codeblock-wrap"><pre class="codeblock">docker compose ps</pre></div>
+          <p><code class="inline">carrot-oracle-db</code>가 <code class="inline">Up ... (healthy)</code>, <code class="inline">carrot-web</code>이 <code class="inline">Up</code>으로 나오면 정상입니다. DB가 처음 뜰 때는 스키마·데이터를 자동으로 적재하는데, 아래 로그의 마지막 줄로 완료 여부를 확인할 수 있습니다.</p>
+          <div class="codeblock-wrap"><pre class="codeblock">docker compose logs db --tail 20</pre></div>
+          <div class="verify"><span class="ico">✓ 확인</span><span><code class="inline">#########################</code> 와 <code class="inline">DATABASE IS READY TO USE!</code> 문구가 보이면 DB 준비 완료입니다.</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h3>브라우저로 접속</h3>
+          <p><a href="http://localhost:8080/views/index.php">http://localhost:8080/views/index.php</a> 로 접속합니다. (<code class="inline">localhost:8080/</code> 만 입력하면 안 되고, 반드시 <code class="inline">/views/index.php</code>까지 붙여야 합니다 — 앱의 실제 진입점이 <code class="inline">views/</code> 폴더 안에 있기 때문입니다.)</p>
+          <div class="verify"><span class="ico">✓ 확인</span><span>당근마켓 스타일 화면과 매물 목록이 보이면 성공입니다.</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <h3>(참고) 매물 사진이 안 보이는 경우</h3>
+          <p>정상입니다 — 저장소의 <code class="inline">Oracle_DB.sql</code> 덤프 자체에 사진(BLOB) 데이터가 빠져 있어서, 새로 빌드한 환경은 기본적으로 사진 없는 상태로 시작합니다(회색 빈 이미지). 원본 DB에 접근할 수 있는 사람만 Data Pump로 사진을 복구할 수 있으며, 방법은 아래 <a href="#p6">6단계</a>·<a href="#p7">7단계</a> 기록에 실행한 명령이 그대로 남아 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">9</div>
+        <div class="step-body">
+          <h3>자주 쓰는 명령 정리</h3>
+          <table class="chesheet">
+            <tr><td>docker compose stop</td><td>컨테이너만 멈춤 (데이터·이미지 유지, 나중에 <code class="inline">start</code>로 재개)</td></tr>
+            <tr><td>docker compose up -d</td><td>멈춘 컨테이너 다시 실행</td></tr>
+            <tr><td>docker compose down</td><td>컨테이너 삭제 (DB 데이터는 볼륨에 남아 있어 안전)</td></tr>
+            <tr><td>docker compose down -v</td><td><strong>주의</strong>: DB 데이터까지 완전 삭제 → 다음 실행 시 처음 상태(사진 없음)로 재초기화됨</td></tr>
+            <tr><td>docker compose logs -f web</td><td>PHP/Apache 쪽 실시간 로그 보기</td></tr>
+            <tr><td>docker compose build --no-cache web</td><td>Dockerfile을 고친 뒤 캐시 없이 완전히 새로 빌드</td></tr>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="layout">
+    <nav class="rail" aria-label="단계 이동">
+      <div class="rail-label">Guide</div>
+      <a href="#guide">실행 가이드</a>
+      <div class="rail-label">Phases</div>
+      <a href="#p0">0 — 요구사항 확인</a>
+      <a href="#p1">1 — 코드 분석</a>
+      <a href="#p2">2 — 이미지 리서치</a>
+      <a href="#p3">3 — 구성 파일 작성</a>
+      <a href="#p4">4 — 빌드 트러블슈팅</a>
+      <a href="#p5">5 — 배포·검증</a>
+      <a href="#p6">6 — 이미지 미표시 진단</a>
+      <a href="#p7">7 — 원본 데이터 복구</a>
+      <a href="#p8">부록 — 파일 상세 설명</a>
+    </nav>
+
+    <main class="phases">
+
+      <section class="phase" id="p0">
+        <div class="phase-head">
+          <span class="phase-num">00</span>
+          <h2>요구사항 확인</h2>
+          <span class="tag info">확인</span>
+        </div>
+        <p>“깃허브에 올라와 있는 코드를 도커로 배포하고 싶다”는 요청을 받고, 저장소 URL과 배포 위치(로컬 PC / 클라우드)를 먼저 확인했습니다. 사용자가 저장소 URL(<code class="inline">github.com/gyungeun24/Real_Coding</code>)과 배포 위치(로컬 PC)를 지정했습니다.</p>
+        <p class="muted">저장소를 <code class="inline">~/IdeaProjects/Real_Coding</code>에 클론했습니다.</p>
+      </section>
+
+      <section class="phase" id="p1">
+        <div class="phase-head">
+          <span class="phase-num">01</span>
+          <h2>코드 구조 분석</h2>
+          <span class="tag info">분석</span>
+        </div>
+        <p>배포 방식을 정하기 전에 코드를 먼저 읽었습니다. 확인된 구조:</p>
+        <ul>
+          <li><strong>스택</strong>: 순수 PHP(<code class="inline">my-carrot-market/views/*.php</code>) + Oracle DB, PDO(<code class="inline">pdo_oci</code>)와 raw <code class="inline">oci8</code> 함수를 함께 사용</li>
+          <li><strong>DB 접속정보</strong>: <code class="inline">config/db.php</code>에 호스트·계정·비밀번호가 하드코딩(<code class="inline">TP202402646</code> / <code class="inline">050204</code>)되어 있었고, 연결 시마다 “48시간 초과 예약 매물 자동 원복” 스케줄러 로직이 실행됨</li>
+          <li><strong>스키마</strong>: <code class="inline">Oracle_DB.sql</code>에 CHATROOM·CUSTOMER·ITEM·MESSAGE·PURCHASEREQ 5개 테이블의 DDL + INSERT문 존재</li>
+          <li><strong>경로 구조</strong>: <code class="inline">includes/header.php</code>의 <code class="inline">../public/css/style.css</code> 상대경로를 분석해, Apache <code class="inline">DocumentRoot</code>는 <code class="inline">views/</code>가 아니라 <code class="inline">my-carrot-market/</code> 프로젝트 루트여야 하고, 실제 접속 경로는 <code class="inline">/views/index.php</code>가 되어야 함을 확인</li>
+        </ul>
+      </section>
+
+      <section class="phase" id="p2">
+        <div class="phase-head">
+          <span class="phase-num">02</span>
+          <h2>Oracle 이미지 리서치</h2>
+          <span class="tag info">조사</span>
+        </div>
+        <p>Oracle DB는 라이선스 문제로 공식 Docker Hub 이미지가 없어, 무료로 널리 쓰이는 <code class="inline">gvenzl/oracle-xe</code> 이미지를 채택하기 전 세 가지를 웹 문서로 확인했습니다.</p>
+        <ul>
+          <li>환경변수: <code class="inline">ORACLE_PASSWORD</code>(필수), <code class="inline">APP_USER</code> / <code class="inline">APP_USER_PASSWORD</code>(스키마 계정 자동 생성)</li>
+          <li>초기화 스크립트는 <code class="inline">/container-entrypoint-initdb.d</code>에 넣으면 파일별로 <strong>각각 새로운 SQL*Plus 세션</strong>에서 SYS로 실행됨 — 즉 한 파일에서 컨테이너를 전환해도 다음 파일에는 이어지지 않음</li>
+          <li>18c 이후 <code class="inline">APP_USER</code>는 CDB(<code class="inline">XE</code>)가 아니라 PDB(<code class="inline">XEPDB1</code>)에 생성됨 → 스키마 DDL도 <code class="inline">ALTER SESSION SET CONTAINER=XEPDB1;</code> 이후에 실행해야 함</li>
+        </ul>
+        <p class="muted">이 조사 결과가 3단계의 <code class="inline">docker/initdb/01_schema.sql</code> 구성과 <code class="inline">docker-compose.yml</code>의 <code class="inline">DB_SID=XEPDB1</code> 설정을 직접 결정했습니다.</p>
+      </section>
+
+      <section class="phase" id="p3">
+        <div class="phase-head">
+          <span class="phase-num">03</span>
+          <h2>구성 파일 작성</h2>
+          <span class="tag ok">생성</span>
+        </div>
+        <p>분석·리서치 결과를 바탕으로 아래 파일을 신규 작성하거나 수정했습니다.</p>
+        <table class="filetable">
+          <tr><th>파일</th><th>내용</th></tr>
+          <tr><td>Dockerfile</td><td>PHP 8.2 + Apache 베이스에 Oracle Instant Client, <code class="inline">oci8</code> / <code class="inline">pdo_oci</code> 확장을 빌드</td></tr>
+          <tr><td>docker-compose.yml</td><td><code class="inline">db</code>(oracle-xe) + <code class="inline">web</code>(PHP) 2개 서비스, healthcheck 기반 기동 순서 제어</td></tr>
+          <tr><td>docker/apache-vhost.conf</td><td>DocumentRoot를 <code class="inline">my-carrot-market/</code>로 지정하는 vhost 설정</td></tr>
+          <tr><td>docker/initdb/01_schema.sql</td><td><code class="inline">ALTER SESSION SET CONTAINER=XEPDB1;</code> + 원본 <code class="inline">Oracle_DB.sql</code> 전체를 합친 컨테이너 최초 기동용 초기화 스크립트</td></tr>
+          <tr><td>my-carrot-market/config/db.php</td><td>하드코딩된 접속정보를 <code class="inline">getenv()</code> 기반으로 변경 (컨테이너 네트워크에서 <code class="inline">localhost</code>로는 DB에 접근 불가하기 때문)</td></tr>
+          <tr><td>.env / .dockerignore</td><td>DB 계정·비밀번호 환경변수, 빌드 컨텍스트 제외 목록</td></tr>
+        </table>
+      </section>
+
+      <section class="phase" id="p4">
+        <div class="phase-head">
+          <span class="phase-num">04</span>
+          <h2>빌드 트러블슈팅</h2>
+          <span class="tag fix">3건 수정</span>
+        </div>
+        <p>Docker Desktop 실행 확인 후 <code class="inline">docker compose build web</code>을 진행하며 세 가지 문제를 순서대로 만나 해결했습니다.</p>
+
+        <div class="issue-box"><span class="mark">이슈 1</span><span>최신 Debian(trixie) 베이스에서 <code class="inline">libaio1</code> 패키지가 <code class="inline">libaio1t64</code>로 이름이 바뀌어 <code class="inline">E: Unable to locate package libaio1</code> 발생</span></div>
+        <div class="fix-box"><span class="mark">해결</span><span><code class="inline">libaio1t64</code> 설치를 우선 시도하고, 실패 시 <code class="inline">libaio1</code>로 폴백하도록 Dockerfile 수정</span></div>
+
+        <div class="issue-box"><span class="mark">이슈 2</span><span><code class="inline">pecl install oci8</code> 단계에서 <code class="inline">configure: error: Oracle Instant Client SDK header files not found</code></span></div>
+        <div class="fix-box"><span class="mark">해결</span><span>Basic Lite zip만 받고 있던 것을 <strong>Instant Client SDK zip</strong>도 함께 다운로드하도록 추가</span></div>
+
+        <div class="issue-box"><span class="mark">이슈 3</span><span>빌드는 성공했지만 확장 로드 시 경고: <code class="inline">libaio.so.1: cannot open shared object file</code> — <code class="inline">libaio1t64</code> 패키지는 <code class="inline">libaio.so.1t64</code>만 제공하고 구버전 이름 심볼릭 링크가 없음</span></div>
+        <div class="fix-box"><span class="mark">해결</span><span>패키지 설치 직후 <code class="inline">libaio.so.1t64</code> → <code class="inline">libaio.so.1</code> 심볼릭 링크를 자동 생성하도록 Dockerfile에 추가</span></div>
+
+        <p class="muted">최종 확인:</p>
+        <div class="codeblock-wrap"><pre class="codeblock">$ docker run --rm real_coding-web php -m | grep -i oci
+<span class="ok">oci8</span>
+<span class="ok">PDO_OCI</span></pre></div>
+      </section>
+
+      <section class="phase" id="p5">
+        <div class="phase-head">
+          <span class="phase-num">05</span>
+          <h2>배포 및 1차 검증</h2>
+          <span class="tag ok">성공</span>
+        </div>
+        <p><code class="inline">docker compose up -d</code> 실행 후 DB·앱 컨테이너가 모두 정상 기동했습니다.</p>
+        <ul>
+          <li>DB 컨테이너 로그에서 초기화 스크립트가 스키마·데이터를 로드하고 <code class="inline">DATABASE IS READY TO USE!</code> 출력 (IDENTITY 컬럼 관련 <code class="inline">ORA-01442</code> 경고 2건은 원본 덤프의 중복 제약조건 정의로, 무해함)</li>
+          <li>데이터 적재 확인: <strong>CUSTOMER 15건</strong>, <strong>ITEM 39건</strong></li>
+          <li>웹 접속 확인: <code class="inline">http://localhost:8080/views/index.php</code> → <strong>HTTP 200</strong>, 매물 카드 28개 렌더링, <code class="inline">/public/css/style.css</code> 정상 로드 → DB 연결·경로 구조 모두 정상 동작</li>
+        </ul>
+      </section>
+
+      <section class="phase" id="p6">
+        <div class="phase-head">
+          <span class="phase-num">06</span>
+          <h2>“사진이 안 뜬다” 신고 → 원인 진단</h2>
+          <span class="tag fix">버그 진단</span>
+        </div>
+        <p>사용자가 매물 사진이 표시되지 않는다고 알려주어 <code class="inline">views/get_image.php</code>를 확인했습니다. 이 파일은 <code class="inline">PIC1/PIC2/PIC3</code> BLOB 컬럼이 비어 있으면 1×1 투명 PNG로 대체하도록 이미 설계되어 있었습니다.</p>
+        <div class="codeblock-wrap"><pre class="codeblock">SELECT COUNT(*) AS with_pic FROM TP202402646.ITEM WHERE PIC1 IS NOT NULL;
+
+  <span class="err">WITH_PIC
+----------
+         0</span></pre></div>
+        <p><strong>원인</strong>: <code class="inline">Oracle_DB.sql</code>은 SQL Developer의 “INSERT문 내보내기” 방식으로 만들어져 있어 스키마와 텍스트 데이터는 담겼지만, BLOB(사진) 바이너리는 처음부터 포함되지 않았습니다. Docker나 코드의 결함이 아니라 <strong>덤프 파일 자체의 한계</strong>였습니다.</p>
+      </section>
+
+      <section class="phase" id="p7">
+        <div class="phase-head">
+          <span class="phase-num">07</span>
+          <h2>원본 DB에서 이미지 데이터 복구</h2>
+          <span class="tag ok">성공</span>
+        </div>
+        <p>사용자가 “원본 오라클 DB에서 사진을 가져오는” 방식을 선택했습니다. 이 컴퓨터에 로컬 Oracle 21c XE(포트 1521)가 이미 설치되어 있는 것을 확인하고, Data Pump로 옮기는 절차를 진행했습니다.</p>
+        <ul>
+          <li>SYS 비밀번호를 받아 <code class="inline">sys ... as sysdba</code>로 접속, <code class="inline">DATA_PUMP_DIR</code> 경로 확인</li>
+          <li><code class="inline">expdp</code>에 <code class="inline">AS SYSDBA</code>를 인라인으로 넘기자 <code class="inline">LRM-00108</code> 파싱 오류 발생 → TP202402646 계정에 <code class="inline">DATA_PUMP_DIR</code> 읽기/쓰기 및 <code class="inline">DATAPUMP_EXP_FULL_DATABASE</code> 권한을 부여해 자기 스키마를 직접 내보내는 방식으로 우회</li>
+          <li><code class="inline">expdp schemas=TP202402646</code> 실행 → <strong>ITEM 테이블만 1.172MB</strong>(다른 테이블은 수 KB대)로, 이미지가 포함되었음을 크기로 즉시 확인</li>
+          <li>컨테이너의 PDB(XEPDB1)용 <code class="inline">DATA_PUMP_DIR</code> 실제 경로를 조회 후 덤프 파일을 <code class="inline">docker cp</code>로 컨테이너에 복사</li>
+          <li>컨테이너 내부에서 TP202402646에 동일 권한을 부여하고 <code class="inline">impdp ... table_exists_action=replace</code>로 재적재 (기존 무사진 데이터를 사진 포함 데이터로 교체)</li>
+        </ul>
+        <div class="codeblock-wrap"><pre class="codeblock">SELECT COUNT(*) AS with_pic FROM TP202402646.ITEM WHERE PIC1 IS NOT NULL;
+
+  <span class="ok">WITH_PIC
+----------
+        38</span>
+
+$ curl ".../get_image.php?cno=C013&itemno=1&pic=1"
+<span class="ok">HTTP 200, Content-Type: image/jpeg, Size: 5989 bytes</span></pre></div>
+        <p>매물 39건 중 <strong>38건</strong>에서 이미지가 정상 복구되었고, <code class="inline">get_image.php</code>가 실제 JPEG를 반환하는 것을 확인했습니다.</p>
+        <p class="muted">남은 참고사항: 이 이미지 데이터는 Docker 볼륨(<code class="inline">oracle-data</code>)에만 저장되어 있어, <code class="inline">docker compose down -v</code>로 볼륨을 삭제하면 초기화 스크립트가 재실행되며 사진 없는 상태로 되돌아갑니다. 재현 가능하게 만들려면 이번 덤프 파일을 저장소에 포함시키는 작업이 추가로 필요하며, 아직 진행 여부를 여쭤본 상태입니다.</p>
+      </section>
+
+      <section class="phase" id="p8">
+        <div class="phase-head">
+          <span class="phase-num">부록</span>
+          <h2>Dockerfile / docker-compose.yml 상세 설명</h2>
+          <span class="tag info">라인별 설명</span>
+        </div>
+        <p class="filewalk-intro">3단계에서 작성한 두 핵심 파일을 블록 단위로 뜯어서 설명합니다. 각 블록이 4단계(빌드 트러블슈팅)·2단계(이미지 리서치)의 어떤 결정과 연결되는지도 함께 표시했습니다.</p>
+
+        <div class="filename-band">📄 Dockerfile</div>
+        <div class="filewalk">
+
+          <div class="filewalk-block">
+            <div class="linechip">L1</div>
+            <div class="headline-row"><h3>베이스 이미지</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">FROM php:8.2-apache</pre></div>
+            <p>PHP와 Apache가 한 이미지에 이미 통합되어 있는 공식 이미지를 사용합니다. 애플리케이션이 순수 PHP + Apache 조합(별도 Nginx/FPM 불필요)이라 가장 단순한 선택이었고, <code class="inline">a2enmod</code> 같은 Apache 모듈 명령을 그대로 쓸 수 있습니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">L3–L12</div>
+            <div class="headline-row"><h3>시스템 패키지 + libaio 심볼릭 링크</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">RUN apt-get update && apt-get install -y --no-install-recommends \
+        unzip \
+        wget \
+    && (apt-get install -y --no-install-recommends libaio1t64 || apt-get install -y --no-install-recommends libaio1) \
+    && rm -rf /var/lib/apt/lists/* \
+    && libaio_so="$(find / -maxdepth 5 -name 'libaio.so.1t64*' 2>/dev/null | head -n1)" \
+    && if [ -n "$libaio_so" ] && [ ! -e "$(dirname "$libaio_so")/libaio.so.1" ]; then \
+         ln -s "$(basename "$libaio_so")" "$(dirname "$libaio_so")/libaio.so.1"; \
+       fi \
+    && ldconfig</pre></div>
+            <p><code class="inline">unzip</code>·<code class="inline">wget</code>은 아래에서 Oracle Instant Client를 내려받고 압축을 풀기 위한 도구입니다. <code class="inline">libaio</code>는 Oracle 클라이언트 라이브러리(<code class="inline">libclntsh.so</code>)가 비동기 I/O를 위해 요구하는 의존 라이브러리인데, 최신 Debian은 패키지명을 <code class="inline">libaio1t64</code>로 바꾸면서 구버전 이름의 심볼릭 링크를 더는 만들어주지 않습니다. <code class="inline">||</code>로 신/구 패키지명을 모두 시도하고, 마지막 <code class="inline">find</code>+<code class="inline">ln -s</code> 블록이 <code class="inline">libaio.so.1</code> 링크를 직접 만들어줍니다. — <a href="#p4">4단계 이슈 1·3</a>에서 겪은 문제의 해결책입니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">L14–L22</div>
+            <div class="headline-row"><h3>Oracle Instant Client 설치</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">RUN mkdir -p /opt/oracle && \
+    wget -q .../instantclient-basiclite-linux.x64-21.15.0.0.0dbru.zip -O /tmp/instantclient-basic.zip && \
+    wget -q .../instantclient-sdk-linux.x64-21.15.0.0.0dbru.zip -O /tmp/instantclient-sdk.zip && \
+    unzip -q /tmp/instantclient-basic.zip -d /opt/oracle && \
+    unzip -q /tmp/instantclient-sdk.zip -d /opt/oracle && \
+    rm /tmp/instantclient-basic.zip /tmp/instantclient-sdk.zip && \
+    echo /opt/oracle/instantclient_21_15 > /etc/ld.so.conf.d/oracle-instantclient.conf && \
+    ldconfig</pre></div>
+            <p>PHP에는 Oracle 접속 기능이 내장되어 있지 않아, Oracle이 제공하는 클라이언트 라이브러리가 반드시 필요합니다. <strong>Basic Lite</strong>(런타임 라이브러리)와 <strong>SDK</strong>(헤더 파일, 확장 빌드용) 두 zip을 모두 받는 것이 핵심입니다 — SDK를 빠뜨려서 <a href="#p4">4단계 이슈 2</a>의 <code class="inline">SDK header files not found</code> 오류가 났었습니다. 마지막 두 줄은 새로 설치한 라이브러리 경로를 시스템 동적 링커(<code class="inline">ld.so</code>)에 등록합니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">L24</div>
+            <div class="headline-row"><h3>런타임 라이브러리 경로</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">ENV LD_LIBRARY_PATH=/opt/oracle/instantclient_21_15</pre></div>
+            <p>빌드 타임의 <code class="inline">ldconfig</code> 등록과 별개로, <strong>컨테이너가 실행될 때</strong> PHP 프로세스(Apache의 자식 프로세스)가 <code class="inline">libclntsh.so</code>를 찾을 경로를 환경변수로도 명시합니다. 이 줄이 없으면 빌드는 성공해도 런타임에 확장 로드가 실패할 수 있습니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">L26–L31</div>
+            <div class="headline-row"><h3>oci8 / pdo_oci PHP 확장 빌드</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">RUN docker-php-source extract && \
+    echo "instantclient,/opt/oracle/instantclient_21_15" | pecl install oci8 && \
+    docker-php-ext-enable oci8 && \
+    docker-php-ext-configure pdo_oci --with-pdo-oci=instantclient,/opt/oracle/instantclient_21_15 && \
+    docker-php-ext-install pdo_oci && \
+    docker-php-source delete</pre></div>
+            <p>이 앱은 두 가지 Oracle 접속 방식을 <strong>동시에</strong> 씁니다 — <code class="inline">config/db.php</code>는 <code class="inline">PDO</code>(→ <code class="inline">pdo_oci</code> 확장), <code class="inline">views/get_image.php</code>는 <code class="inline">oci_connect()</code> 같은 raw 함수(→ <code class="inline">oci8</code> 확장)를 직접 호출합니다. 그래서 두 확장을 모두 빌드해야 합니다. <code class="inline">echo "instantclient,경로" | pecl install</code>은 대화형으로 물어보는 "Instant Client 경로" 질문에 자동으로 답을 흘려주는 트릭입니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">L33–L34</div>
+            <div class="headline-row"><h3>Apache 설정</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">RUN a2enmod rewrite
+COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf</pre></div>
+            <p>기본 vhost를 우리가 만든 설정으로 덮어써, <code class="inline">DocumentRoot</code>를 <code class="inline">views/</code>가 아닌 <strong><code class="inline">my-carrot-market/</code> 프로젝트 루트</strong>로 지정합니다(<a href="#p1">1단계</a>에서 분석한 상대경로 구조 때문). <code class="inline">rewrite</code> 모듈은 향후 <code class="inline">.htaccess</code> 규칙을 쓸 가능성을 열어둔 것입니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">L36–L38</div>
+            <div class="headline-row"><h3>애플리케이션 코드 복사</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">COPY my-carrot-market /var/www/html/my-carrot-market
+RUN chown -R www-data:www-data /var/www/html/my-carrot-market</pre></div>
+            <p>실제 PHP 코드를 이미지에 복사하고, Apache 워커 계정인 <code class="inline">www-data</code>가 소유하도록 권한을 맞춥니다.</p>
+          </div>
+
+        </div>
+
+        <div class="filename-band">📄 docker-compose.yml</div>
+        <div class="filewalk">
+
+          <div class="filewalk-block">
+            <div class="linechip">db 서비스</div>
+            <div class="headline-row"><h3>Oracle DB 컨테이너</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">db:
+  image: gvenzl/oracle-xe:21-slim
+  container_name: carrot-oracle-db
+  environment:
+    ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+    APP_USER: ${DB_USER}
+    APP_USER_PASSWORD: ${DB_PASSWORD}
+  ports:
+    - "1521:1521"</pre></div>
+            <p>Oracle은 라이선스 정책상 Docker Hub에 공식 이미지가 없어 무료로 널리 쓰이는 <code class="inline">gvenzl/oracle-xe</code>를 사용합니다(<a href="#p2">2단계</a>). <code class="inline">ORACLE_PASSWORD</code>는 SYS/SYSTEM 계정 비밀번호, <code class="inline">APP_USER</code>/<code class="inline">APP_USER_PASSWORD</code>는 이 이미지가 첫 기동 시 자동으로 만들어주는 애플리케이션 스키마 계정입니다 — 값은 <code class="inline">.env</code>에서 가져오며, 원본 코드에 이미 하드코딩되어 있던 <code class="inline">TP202402646</code> / <code class="inline">050204</code>를 그대로 재사용했습니다. <code class="inline">1521</code>은 Oracle 리스너의 기본 포트입니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">db 서비스</div>
+            <div class="headline-row"><h3>초기 데이터 · healthcheck</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">  volumes:
+    - oracle-data:/opt/oracle/oradata
+    - ./docker/initdb:/container-entrypoint-initdb.d:ro
+  healthcheck:
+    test: ["CMD", "healthcheck.sh"]
+    interval: 10s
+    timeout: 5s
+    retries: 20
+    start_period: 60s</pre></div>
+            <p><code class="inline">oracle-data</code> 이름 붙은 볼륨은 실제 DB 파일을 담아 컨테이너를 지워도 데이터가 남게 합니다(<a href="#p7">7단계</a>에서 언급한, 볼륨 삭제 시 사진이 사라지는 이유가 바로 이 볼륨입니다). <code class="inline">docker/initdb</code> 디렉토리는 컨테이너 최초 기동 시 한 번만 실행되는 <code class="inline">01_schema.sql</code>을 담고 있습니다(<a href="#p3">3단계</a>). <code class="inline">healthcheck</code>는 이미지에 내장된 스크립트로 DB가 접속 가능한 상태인지 주기적으로 확인하며, 아래 <code class="inline">web</code> 서비스가 이 상태를 기다리는 데 쓰입니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">web 서비스</div>
+            <div class="headline-row"><h3>PHP 애플리케이션 컨테이너</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">web:
+  build: .
+  container_name: carrot-web
+  depends_on:
+    db:
+      condition: service_healthy
+  environment:
+    DB_HOST: db
+    DB_PORT: 1521
+    DB_SID: XEPDB1
+    DB_USER: ${DB_USER}
+    DB_PASSWORD: ${DB_PASSWORD}
+  ports:
+    - "8080:80"</pre></div>
+            <p><code class="inline">build: .</code>는 위 Dockerfile로 이미지를 직접 빌드하라는 뜻입니다. <code class="inline">depends_on.condition: service_healthy</code>는 DB의 healthcheck가 통과할 때까지 <code class="inline">web</code> 컨테이너 시작을 미뤄, 앱이 DB보다 먼저 뜨는 것을 막습니다. <code class="inline">DB_HOST: db</code>가 핵심인데, 컨테이너 네트워크 안에서는 서비스 이름(<code class="inline">db</code>)이 곧 호스트명이 되기 때문에 원본 코드의 <code class="inline">localhost</code>를 그대로 쓸 수 없습니다(<a href="#p3">3단계</a>에서 <code class="inline">config/db.php</code>를 환경변수 기반으로 바꾼 이유). <code class="inline">DB_SID: XEPDB1</code>은 APP_USER가 CDB가 아닌 PDB에 생성된다는 <a href="#p2">2단계</a> 조사 결과를 반영한 값입니다. <code class="inline">8080:80</code>은 호스트의 1521처럼 이미 쓰이고 있을 수 있는 80번 포트를 피해 8080으로 노출한 것입니다.</p>
+          </div>
+
+          <div class="filewalk-block">
+            <div class="linechip">volumes</div>
+            <div class="headline-row"><h3>이름 붙은 볼륨 선언</h3></div>
+            <div class="codeblock-wrap"><pre class="codeblock">volumes:
+  oracle-data:</pre></div>
+            <p>위에서 <code class="inline">db</code> 서비스가 참조한 <code class="inline">oracle-data</code> 볼륨을 Compose가 관리하도록 선언하는 부분입니다. 별도 옵션이 없으면 Docker가 기본 드라이버로 로컬 디스크에 생성·보관합니다.</p>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="report-foot">
+    <span>Real_Coding · Docker 배포 작업 기록</span>
+    <span>현재 상태: <code class="inline">carrot-oracle-db</code>, <code class="inline">carrot-web</code> 컨테이너 실행 중 — <code class="inline">http://localhost:8080/views/index.php</code></span>
+  </footer>
+
+</div>
