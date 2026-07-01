@@ -4,11 +4,11 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
-$db_host = "localhost";
-$db_port = "1521";
-$db_sid  = "xe";
-$db_user = "TP202402646";
-$db_pass = "050204";
+$db_host = getenv("DB_HOST") ?: "localhost";
+$db_port = getenv("DB_PORT") ?: "1521";
+$db_sid  = getenv("DB_SID") ?: "xe";
+$db_user = getenv("DB_USER") ?: "TP202402646";
+$db_pass = getenv("DB_PASSWORD") ?: "050204";
 
 $tns = "(DESCRIPTION = (ADDRESS_LIST = (ADDRESS = (PROTOCOL = TCP)(HOST = $db_host)(PORT = $db_port))) (CONNECT_DATA = (SERVICE_NAME = $db_sid)))";
 
